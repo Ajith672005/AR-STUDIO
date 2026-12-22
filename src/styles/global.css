@@ -1,0 +1,188 @@
+@import './theme.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply font-sans text-ink antialiased;
+  }
+
+  body {
+    @apply min-h-screen text-[15px] leading-relaxed;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-normal;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img,
+  video {
+    @apply max-w-full;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  .sheet {
+    @apply relative border border-line bg-paper shadow-paper;
+    box-shadow:
+      0 1px 0 rgba(40, 35, 31, 0.06),
+      0 24px 60px -60px rgba(40, 35, 31, 0.55);
+  }
+
+  .paper-panel {
+    @apply border border-line bg-paper;
+    box-shadow: 0 1px 0 rgba(40, 35, 31, 0.06);
+  }
+
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 border px-5 py-3 text-sm font-medium leading-none transition-[background-color,border-color,transform,color] duration-150;
+    border-radius: 6px;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-primary {
+    @apply border-[#ddd45f] bg-sun text-ink hover:bg-[#efe66a];
+  }
+
+  .btn-ghost {
+    @apply border-line bg-paper text-ink hover:bg-[#fbf4e7];
+  }
+
+  .btn-ink {
+    @apply border-ink bg-ink text-cream hover:bg-[#3a332d];
+  }
+
+  .btn-quiet {
+    @apply border-transparent bg-transparent text-muted hover:border-line hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply border-[#e0b8ae] bg-[#fbefec] text-danger hover:bg-[#f7e3de];
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    @apply cursor-not-allowed border-line bg-[#efe8dd] text-[#a99b8d];
+    transform: none;
+  }
+
+  .input {
+    @apply w-full rounded-soft border border-line bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-[#a99b8d] focus:border-clay focus:outline-none focus:ring-2 focus:ring-clay/20;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-overline text-muted;
+  }
+
+  .overline {
+    @apply text-[10px] font-medium uppercase tracking-overline text-muted;
+  }
+
+  .hand {
+    @apply font-hand text-[1.35rem] leading-none text-muted;
+  }
+
+  .dashed-box {
+    @apply rounded-soft border-[1.5px] border-dashed border-[#cbbba7] bg-paper/60;
+  }
+
+  .rule {
+    @apply border-t border-line;
+  }
+
+  .tag {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted;
+  }
+
+  .meta {
+    @apply font-sans text-[11px] text-muted;
+  }
+
+  .link-underline {
+    @apply underline decoration-[#c9b9a6] decoration-1 underline-offset-4 hover:decoration-ink;
+  }
+
+  .error-note {
+    @apply flex items-start gap-2 rounded-soft border border-[#e3c0b7] bg-[#fbefec] px-3 py-2.5 text-sm text-danger;
+  }
+
+  .tip-note {
+    @apply flex items-start gap-2 rounded-soft border border-line bg-[#fbf4e7] px-3 py-2.5 text-sm text-muted;
+  }
+
+  .section-kicker {
+    @apply flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.22em] text-muted;
+  }
+
+  .section-kicker::before {
+    content: '';
+    @apply block h-px w-8 bg-line;
+  }
+
+  .safe-x {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+
+  .safe-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .grain {
+    position: relative;
+  }
+
+  .doodle-underline {
+    background-image: linear-gradient(transparent 62%, rgba(243, 236, 118, 0.75) 62%, rgba(243, 236, 118, 0.75) 88%, transparent 88%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+  }
+
+  .hairline-top {
+    box-shadow: inset 0 1px 0 rgba(217, 205, 190, 0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

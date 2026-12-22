@@ -1,0 +1,20 @@
+# AR STUDIO — Supabase project configuration
+# `supabase link` fills in the project ref; function settings are intentionally
+# explicit so a fresh deploy behaves the same for everyone.
+
+project_id = "ar-studio"
+
+[functions.get-experience]
+# Public read path. It uses the service role internally and only returns
+# published rows, so no end-user JWT is required.
+verify_jwt = false
+
+[functions.cleanup-experiences]
+# Protected by the CLEANUP_SECRET header instead of a user JWT.
+verify_jwt = false
+
+[functions.publish-experience]
+verify_jwt = true
+
+[functions.delete-experience]
+verify_jwt = true
