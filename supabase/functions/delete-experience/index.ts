@@ -1,4 +1,4 @@
-import { fail, json, preflight, readJsonBody } from '../_shared/http.ts';
+import { fail, json, preflight, readJsonBody, withCors } from '../_shared/http.ts';
 import { requireUser, serviceClient } from '../_shared/supabase.ts';
 import { allowRequest } from '../_shared/rateLimit.ts';
 import { isUuid } from '../_shared/validation.ts';
@@ -12,7 +12,7 @@ const BUCKETS = ['ar-images', 'ar-videos', 'ar-targets'] as const;
  * row. If a storage delete fails the row is kept so the owner can retry; the
  * public link is unusable the moment the row is gone.
  */
-Deno.serve(async (request) => {
+async function handle(request: Request): Promise<Response> {
   if (request.method === 'OPTIONS') return preflight();
   if (request.method !== 'POST') return fail('Use POST for this endpoint.', 405);
 
@@ -70,4 +70,6 @@ Deno.serve(async (request) => {
   }
 
   return json({ deleted: true, id });
-});
+}
+
+Deno.serve((request) => withCors(request, handle(request)));

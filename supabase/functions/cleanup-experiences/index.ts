@@ -1,4 +1,4 @@
-import { fail, json, preflight } from '../_shared/http.ts';
+import { fail, json, preflight, withCors } from '../_shared/http.ts';
 import { serviceClient } from '../_shared/supabase.ts';
 
 const BUCKETS = ['ar-images', 'ar-videos', 'ar-targets'] as const;
@@ -23,7 +23,7 @@ function safeEqual(a: string, b: string): boolean {
  *
  * Schedule it with pg_cron + pg_net or any external scheduler. See docs.
  */
-Deno.serve(async (request) => {
+async function handle(request: Request): Promise<Response> {
   if (request.method === 'OPTIONS') return preflight();
   if (request.method !== 'POST') return fail('Use POST for this endpoint.', 405);
 
@@ -90,4 +90,6 @@ Deno.serve(async (request) => {
     cutoff,
     batchesRemaining: (rows?.length ?? 0) === BATCH_LIMIT,
   });
-});
+}
+
+Deno.serve((request) => withCors(request, handle(request)));

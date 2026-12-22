@@ -1,4 +1,4 @@
-import { clientIp, fail, json, preflight, readJsonBody } from '../_shared/http.ts';
+import { clientIp, fail, json, preflight, readJsonBody, withCors } from '../_shared/http.ts';
 import { serviceClient } from '../_shared/supabase.ts';
 import { allowRequest } from '../_shared/rateLimit.ts';
 import {
@@ -27,7 +27,7 @@ function signedTtl(): number {
  * experiences. Never accepts a user JWT requirement and never exposes storage
  * paths, user ids, or service credentials.
  */
-Deno.serve(async (request) => {
+async function handle(request: Request): Promise<Response> {
   if (request.method === 'OPTIONS') return preflight();
   if (request.method !== 'POST') return fail('Use POST for this endpoint.', 405);
 
@@ -94,4 +94,6 @@ Deno.serve(async (request) => {
     },
     expiresAt: new Date(Date.now() + ttl * 1000).toISOString(),
   });
-});
+}
+
+Deno.serve((request) => withCors(request, handle(request)));

@@ -1,4 +1,4 @@
-import { fail, json, preflight, readJsonBody } from '../_shared/http.ts';
+import { fail, json, preflight, readJsonBody, withCors } from '../_shared/http.ts';
 import { requireUser, serviceClient } from '../_shared/supabase.ts';
 import { allowRequest } from '../_shared/rateLimit.ts';
 import {
@@ -42,7 +42,7 @@ async function objectExists(
  * three objects exist under <user>/<experience>/, and only then flips the
  * status to published. A failed compilation or missing file can never publish.
  */
-Deno.serve(async (request) => {
+async function handle(request: Request): Promise<Response> {
   if (request.method === 'OPTIONS') return preflight();
   if (request.method !== 'POST') return fail('Use POST for this endpoint.', 405);
 
@@ -123,4 +123,6 @@ Deno.serve(async (request) => {
   }
 
   return json({ experience: serializeExperience(updated) });
-});
+}
+
+Deno.serve((request) => withCors(request, handle(request)));
