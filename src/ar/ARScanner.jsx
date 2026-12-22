@@ -146,7 +146,7 @@ export default function ARScanner({ experience, assets, onExit }) {
       <div className="absolute inset-0 flex items-center justify-center">
         <div
           ref={containerRef}
-          className="ar-stage relative overflow-hidden bg-black"
+          className="ar-stage relative isolate overflow-hidden"
           style={{ '--ar-aspect': String(stageAspect) }}
           aria-hidden="true"
         />
