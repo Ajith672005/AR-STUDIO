@@ -1,0 +1,8 @@
+name = "ar-studio"
+compatibility_date = "2026-12-21"
+
+# Static site only: Wrangler uploads the Vite build output in dist/ as Workers
+# static assets. No server worker script is needed.
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
