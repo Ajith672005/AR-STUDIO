@@ -14,9 +14,13 @@ import Result from './pages/Result';
 import ARExperience from './pages/ARExperience';
 import NotFound from './pages/NotFound';
 
+// Vite's BASE_URL is '/AR-STUDIO/' on GitHub Pages and '/' everywhere else, so
+// the router has to strip that prefix before matching routes.
+const ROUTER_BASENAME = (import.meta.env.BASE_URL || '/').replace(/\/$/, '') || '/';
+
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={ROUTER_BASENAME}>
       <AuthProvider>
         <Routes>
           <Route element={<SiteLayout />}>

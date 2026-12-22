@@ -50,8 +50,10 @@ function cjsInteropForRawDeps() {
 }
 
 export default defineConfig({
-  // GitHub Pages repository deployment path
-  base: '/AR-STUDIO/',
+  // GitHub Pages serves this project site from /AR-STUDIO/. The deploy workflow
+  // sets GITHUB_PAGES=true so only that build uses the subpath; local dev and
+  // any root-domain host stay at '/'.
+  base: process.env.GITHUB_PAGES === 'true' ? '/AR-STUDIO/' : '/',
 
   plugins: [react(), cjsInteropForRawDeps()],
 

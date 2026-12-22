@@ -122,10 +122,11 @@ export function formatDuration(seconds) {
 
 export function publicExperienceUrl(id) {
   const configured = (import.meta.env.VITE_PUBLIC_APP_URL || '').replace(/\/$/, '');
-  const base =
-    configured ||
-    (typeof window !== 'undefined' ? window.location.origin : 'https://ar-studio.example');
-  return `${base}/ar/${id}`;
+  const runtimeBase =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${(import.meta.env.BASE_URL || '/').replace(/\/$/, '')}`
+      : 'https://ar-studio.example';
+  return `${configured || runtimeBase}/ar/${id}`;
 }
 
 export const STATUS_LABELS = {

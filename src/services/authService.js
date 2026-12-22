@@ -28,6 +28,13 @@ export function consumePostAuthPath(fallback = '/dashboard') {
   return fallback;
 }
 
+// Absolute URL inside this app. BASE_URL keeps the GitHub Pages subpath
+// ('/AR-STUDIO/') attached; it is '/' during local development.
+function appUrl(path = '') {
+  const base = import.meta.env.BASE_URL || '/';
+  return `${window.location.origin}${base}${path.replace(/^\//, '')}`;
+}
+
 export async function getSession() {
   const client = requireSupabase();
   const { data, error } = await client.auth.getSession();
@@ -53,12 +60,11 @@ export async function signInWithPassword({ email, password }) {
 
 export async function signUpWithPassword({ email, password }) {
   const client = requireSupabase();
-  const origin = window.location.origin;
   const { data, error } = await client.auth.signUp({
     email: email.trim(),
     password,
     options: {
-      emailRedirectTo: `${origin}/auth/callback`,
+      emailRedirectTo: appUrl('auth/callback'),
       data: { app: 'ar-studio' },
     },
   });
@@ -71,7 +77,7 @@ export async function resendConfirmation(email) {
   const { error } = await client.auth.resend({
     type: 'signup',
     email: email.trim(),
-    options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    options: { emailRedirectTo: appUrl('auth/callback') },
   });
   if (error) throw error;
 }
@@ -79,7 +85,7 @@ export async function resendConfirmation(email) {
 export async function sendPasswordReset(email) {
   const client = requireSupabase();
   const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
-    redirectTo: `${window.location.origin}/reset-password`,
+    redirectTo: appUrl('reset-password'),
   });
   if (error) throw error;
 }

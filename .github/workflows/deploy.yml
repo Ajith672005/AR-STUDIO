@@ -32,7 +32,17 @@ jobs:
         run: npm install
 
       - name: Build website
+        env:
+          # Vite bakes these in at build time. Set them under
+          # Settings -> Secrets and variables -> Actions -> Variables.
+          GITHUB_PAGES: 'true'
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_PUBLIC_APP_URL: ${{ vars.VITE_PUBLIC_APP_URL }}
         run: npm run build
+
+      - name: Add SPA fallback for deep links
+        run: cp dist/index.html dist/404.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
