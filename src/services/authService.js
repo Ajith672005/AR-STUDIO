@@ -58,6 +58,12 @@ export async function signInWithPassword({ email, password }) {
   return data;
 }
 
+function accountExistsError() {
+  const error = new Error('An account with that email already exists.');
+  error.code = 'account_exists';
+  return error;
+}
+
 export async function signUpWithPassword({ email, password }) {
   const client = requireSupabase();
   const { data, error } = await client.auth.signUp({
@@ -68,7 +74,22 @@ export async function signUpWithPassword({ email, password }) {
       data: { app: 'ar-studio' },
     },
   });
-  if (error) throw error;
+  if (error) {
+    const message = String(error.message || '').toLowerCase();
+    if (
+      error.code === 'user_already_exists' ||
+      message.includes('already registered') ||
+      message.includes('already exists')
+    ) {
+      throw accountExistsError();
+    }
+    throw error;
+  }
+  // With "Confirm email" turned on, Supabase intentionally returns a fake user
+  // with an empty identities array instead of an error for existing emails.
+  if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    throw accountExistsError();
+  }
   return data;
 }
 

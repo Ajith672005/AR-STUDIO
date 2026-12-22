@@ -25,6 +25,7 @@ export default function Register() {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
   const [pendingEmail, setPendingEmail] = useState('');
+  const [existingEmail, setExistingEmail] = useState('');
   const [resendState, setResendState] = useState('idle');
 
   const redirectTo = useMemo(() => {
@@ -59,6 +60,11 @@ export default function Register() {
       }
       setPendingEmail(values.email);
     } catch (error) {
+      if (error?.code === 'account_exists') {
+        setExistingEmail(values.email);
+        setBusy(false);
+        return;
+      }
       setFormError(friendlyAuthError(error));
       setBusy(false);
     }
@@ -80,6 +86,51 @@ export default function Register() {
       <div className="px-5 py-16 sm:px-8">
         <SetupNotice />
       </div>
+    );
+  }
+
+  if (existingEmail) {
+    return (
+      <AuthShell
+        eyebrow="Already a member"
+        title="You already have an account."
+        subtitle="That email is already registered with AR STUDIO. Continue to login to open your studio."
+        footer={
+          <>
+            <span>Need a different account?</span>
+            <Link to="/register" className="btn btn-ghost px-4 py-2 text-xs">
+              Start over
+            </Link>
+          </>
+        }
+      >
+        <div className="text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-line bg-[#fbf4e7]">
+            <Mail size={22} strokeWidth={1.4} className="text-clay" />
+          </span>
+          <p className="mt-4 text-sm text-muted">An account already exists for</p>
+          <p className="mt-1 break-all font-medium">{existingEmail}</p>
+          <div className="mt-5 flex flex-col gap-2">
+            <Link
+              to="/login"
+              state={{
+                email: existingEmail,
+                message: 'This email is already registered. Log in to continue.',
+              }}
+              className="btn btn-primary w-full py-2.5 text-xs"
+            >
+              Continue to login
+            </Link>
+            <button
+              type="button"
+              onClick={() => setExistingEmail('')}
+              className="btn btn-quiet w-full py-2.5 text-xs"
+            >
+              Use a different email
+            </button>
+          </div>
+        </div>
+      </AuthShell>
     );
   }
 

@@ -34,7 +34,10 @@ export default function Login() {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: {
+      email: typeof location.state?.email === 'string' ? location.state.email : '',
+      password: '',
+    },
   });
 
   useEffect(() => {

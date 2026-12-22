@@ -99,7 +99,6 @@ export async function startImageTrackingSession({
   targetUrl,
   videoUrl,
   aspectRatio,
-  videoFit,
   cropSettings = {},
   onTargetFound,
   onTargetLost,
@@ -135,7 +134,9 @@ export async function startImageTrackingSession({
   const plane = createVideoPlane({
     video,
     targetAspect,
-    videoFit,
+    // Always cover the target: the printed/uploaded image must disappear under
+    // the video, never peek through letterboxed gaps.
+    videoFit: 'cover',
     cropSettings: {
       ...cropSettings,
       videoWidth: videoMeta.width,
@@ -167,6 +168,21 @@ export async function startImageTrackingSession({
   const anchor = mindar.addAnchor(0);
   anchor.group.add(plane.mesh);
   anchor.group.visible = false;
+
+  // The stage is an aspect-ratio box whose size changes with the viewport (and
+  // with mobile browser chrome). MindAR only listens to window resize, so keep
+  // its camera/canvas sizing in sync with the container itself.
+  let resizeObserver = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => {
+      try {
+        mindar.resize();
+      } catch {
+        // Ignore transient sizes before the camera element exists.
+      }
+    });
+    resizeObserver.observe(container);
+  }
 
   let disposed = false;
   let intendedPlaying = true;
@@ -272,6 +288,8 @@ export async function startImageTrackingSession({
   const dispose = () => {
     if (disposed) return;
     disposed = true;
+    resizeObserver?.disconnect();
+    resizeObserver = null;
     video.removeEventListener('error', handleVideoError);
     try {
       video.pause();

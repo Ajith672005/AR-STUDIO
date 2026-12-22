@@ -1,4 +1,7 @@
 export function friendlyAuthError(error) {
+  if (error?.code === 'account_exists') {
+    return 'An account with that email already exists. Continue to login instead.';
+  }
   const message = String(error?.message || '').toLowerCase();
   if (!message) return 'Something went wrong. Please try again.';
   if (message.includes('invalid login credentials')) return 'Email or password is incorrect.';

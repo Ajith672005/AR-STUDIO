@@ -139,6 +139,25 @@
     @apply block h-px w-8 bg-line;
   }
 
+  /* AR camera stage: a centred box shaped like the uploaded image. The width
+     formula picks the largest box with that aspect ratio that fits the screen. */
+  .ar-stage {
+    aspect-ratio: var(--ar-aspect, 1);
+    width: min(100vw, calc(100vh * var(--ar-aspect, 1)));
+    width: min(100vw, calc(100dvh * var(--ar-aspect, 1)));
+    max-width: 100vw;
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+
+  /* MindAR sizes its camera <video> with large inline dimensions and negative
+     offsets so it covers the stage. The base `video { max-width: 100% }` rule
+     clamps only the width, which drags the camera off-centre to the left. */
+  .ar-stage video,
+  .ar-stage canvas {
+    max-width: none;
+  }
+
   .safe-x {
     padding-left: max(1rem, env(safe-area-inset-left));
     padding-right: max(1rem, env(safe-area-inset-right));

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   CircleHelp,
@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { startImageTrackingSession } from './imageTracking';
-import { ratioLabel } from '../lib/constants';
+import { ratioLabel, ratioToNumber } from '../lib/constants';
 import { Spark } from '../components/Sketches';
 
 export default function ARScanner({ experience, assets, onExit }) {
@@ -26,6 +26,21 @@ export default function ARScanner({ experience, assets, onExit }) {
   const [videoReady, setVideoReady] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
 
+  // The camera stage takes the shape of the uploaded image (which is also the
+  // frame the video is fitted to), so the preview is centred and never cropped
+  // to a different screen shape.
+  const stageAspect = useMemo(() => {
+    const width = Number(experience?.cropSettings?.image?.width);
+    const height = Number(experience?.cropSettings?.image?.height);
+    if (width > 0 && height > 0) return width / height;
+    const fromRatio = ratioToNumber(experience?.aspectRatio);
+    return fromRatio > 0 ? fromRatio : 1;
+  }, [
+    experience?.cropSettings?.image?.width,
+    experience?.cropSettings?.image?.height,
+    experience?.aspectRatio,
+  ]);
+
   useEffect(() => {
     let cancelled = false;
     const container = containerRef.current;
@@ -39,7 +54,6 @@ export default function ARScanner({ experience, assets, onExit }) {
           targetUrl: assets.targetUrl,
           videoUrl: assets.videoUrl,
           aspectRatio: experience.aspectRatio,
-          videoFit: experience.videoFit,
           cropSettings: experience.cropSettings,
           onTargetFound: () => {
             if (cancelled) return;
@@ -100,7 +114,7 @@ export default function ARScanner({ experience, assets, onExit }) {
       }
       sessionRef.current = null;
     };
-  }, [assets.targetUrl, assets.videoUrl, experience.aspectRatio, experience.videoFit, experience.cropSettings]);
+  }, [assets.targetUrl, assets.videoUrl, experience.aspectRatio, experience.cropSettings]);
 
   const toggleSound = () => {
     const next = !soundOn;
@@ -129,7 +143,14 @@ export default function ARScanner({ experience, assets, onExit }) {
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-[#171411]">
-      <div ref={containerRef} className="absolute inset-0" aria-hidden="true" />
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div
+          ref={containerRef}
+          className="ar-stage relative overflow-hidden bg-black"
+          style={{ '--ar-aspect': String(stageAspect) }}
+          aria-hidden="true"
+        />
+      </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/55 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/65 to-transparent" />
 
