@@ -153,10 +153,16 @@ export async function startImageTrackingSession({
       uiLoading: 'no',
       uiScanning: 'no',
       uiError: 'no',
-      filterMinCF: 0.0001,
-      filterBeta: 0.01,
-      warmupTolerance: 5,
-      missTolerance: 5,
+      // MindAR's own pose-filter defaults (0.001 / 1000). The adaptive beta is
+      // what lets the plane follow fast camera motion immediately; a tiny beta
+      // (like 0.01) locks the cutoff near zero and makes the overlay lag far
+      // behind the target whenever the camera moves.
+      filterMinCF: 0.001,
+      filterBeta: 1000,
+      warmupTolerance: 4,
+      // Hide the overlay quickly once tracking is lost instead of leaving it
+      // frozen at a stale pose, offset from the image.
+      missTolerance: 3,
     });
   } catch {
     plane.dispose();
