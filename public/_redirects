@@ -1,2 +1,0 @@
-# SPA fallback so deep links like /ar/<id> and /result/<id> work on reload.
-/* /index.html 200
