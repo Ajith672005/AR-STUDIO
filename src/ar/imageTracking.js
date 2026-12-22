@@ -1,9 +1,77 @@
 import { ratioToNumber } from '../lib/constants';
+import { installAdaptivePoseFilter } from './poseFilter';
 import {
   createVideoElement,
   createVideoPlane,
   waitForVideoMetadata,
 } from './videoTexture';
+
+/**
+ * MindAR's built-in camera request has no size or focus constraints, so many
+ * phones hand it a 640x480, fixed-focus stream. Tracking accuracy is capped by
+ * that resolution (the pose refiner sees fewer, blurrier feature points).
+ * Requesting 720p gives it ~2.25x more pixels; `ideal` constraints never fail,
+ * so weaker devices simply get the closest mode they support. Continuous
+ * autofocus keeps close-up prints sharp.
+ */
+export const TRACKING_VIDEO_CONSTRAINTS = {
+  width: { ideal: 1280 },
+  height: { ideal: 720 },
+  frameRate: { ideal: 30 },
+};
+
+function withTrackingVideoConstraints(constraints = {}) {
+  const source =
+    constraints.video && typeof constraints.video === 'object' ? constraints.video : {};
+  const video = {
+    ...source,
+    width: source.width || TRACKING_VIDEO_CONSTRAINTS.width,
+    height: source.height || TRACKING_VIDEO_CONSTRAINTS.height,
+    frameRate: source.frameRate || TRACKING_VIDEO_CONSTRAINTS.frameRate,
+  };
+  const advanced = Array.isArray(source.advanced) ? [...source.advanced] : [];
+  if (!advanced.some((entry) => entry && 'focusMode' in entry)) {
+    // Spec-compliant browsers ignore an unsupported advanced constraint set.
+    advanced.push({ focusMode: 'continuous' });
+  }
+  if (advanced.length) video.advanced = advanced;
+  return { ...constraints, video };
+}
+
+/**
+ * Start MindAR with an upgraded camera request. MindAR calls
+ * `navigator.mediaDevices.getUserMedia(...)` inside `start()`, so we briefly
+ * shim that call to merge our video constraints and restore it afterwards.
+ */
+async function startMindAR(mindar) {
+  const mediaDevices = typeof navigator !== 'undefined' ? navigator.mediaDevices : null;
+  const original = mediaDevices?.getUserMedia;
+  if (!mediaDevices || typeof original !== 'function') {
+    await mindar.start();
+    return;
+  }
+
+  let patched = false;
+  try {
+    mediaDevices.getUserMedia = (constraints) =>
+      original.call(mediaDevices, withTrackingVideoConstraints(constraints));
+    patched = true;
+  } catch {
+    // Read-only mediaDevices on some browsers — MindAR's plain request still works.
+  }
+
+  try {
+    await mindar.start();
+  } finally {
+    if (patched) {
+      try {
+        mediaDevices.getUserMedia = original;
+      } catch {
+        // The shim only merges safe ideal constraints, so leaving it is harmless.
+      }
+    }
+  }
+}
 
 let MindARThreePromise = null;
 
@@ -78,7 +146,7 @@ export async function requestCameraPermission() {
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: { ideal: 'environment' } },
+      video: { facingMode: { ideal: 'environment' }, ...TRACKING_VIDEO_CONSTRAINTS },
     });
   } catch (error) {
     throw describeCameraError(error);
@@ -153,10 +221,8 @@ export async function startImageTrackingSession({
       uiLoading: 'no',
       uiScanning: 'no',
       uiError: 'no',
-      // MindAR's own pose-filter defaults (0.001 / 1000). The adaptive beta is
-      // what lets the plane follow fast camera motion immediately; a tiny beta
-      // (like 0.01) locks the cutoff near zero and makes the overlay lag far
-      // behind the target whenever the camera moves.
+      // MindAR's own pose-filter defaults. They only remain in effect if the
+      // scale-aware AdaptivePoseFilter (installed after start()) can't attach.
       filterMinCF: 0.001,
       filterBeta: 1000,
       warmupTolerance: 4,
@@ -236,11 +302,14 @@ export async function startImageTrackingSession({
 
   const start = async () => {
     try {
-      await mindar.start();
+      await startMindAR(mindar);
       if (disposed) {
         safeStop(mindar);
         return;
       }
+      // MindAR's trackingStates now exist (created synchronously by
+      // processVideo inside start()); swap in the scale-aware pose smoother.
+      installAdaptivePoseFilter(mindar);
       renderer.setAnimationLoop(() => {
         if (!disposed) renderer.render(scene, camera);
       });
