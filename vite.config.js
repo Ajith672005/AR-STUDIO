@@ -1,3 +1,4 @@
+
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -49,7 +50,11 @@ function cjsInteropForRawDeps() {
 }
 
 export default defineConfig({
+  // GitHub Pages repository deployment path
+  base: '/AR-STUDIO/',
+
   plugins: [react(), cjsInteropForRawDeps()],
+
   resolve: {
     alias: {
       // MindAR's three build imports `three/addons/...`; keep that mapping
@@ -57,6 +62,7 @@ export default defineConfig({
       'three/addons': 'three/examples/jsm',
     },
   },
+
   optimizeDeps: {
     // MindAR's compiler entry imports a worker with `?worker&inline`, which
     // esbuild cannot pre-bundle, so MindAR itself stays excluded. Its raw
@@ -67,6 +73,7 @@ export default defineConfig({
     exclude: ['mind-ar'],
     include: ['@msgpack/msgpack', 'long', 'seedrandom'],
   },
+
   build: {
     target: 'es2020',
     sourcemap: false,
@@ -82,6 +89,7 @@ export default defineConfig({
       },
     },
   },
+
   server: {
     port: 5173,
     host: true,
