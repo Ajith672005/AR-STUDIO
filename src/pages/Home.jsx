@@ -210,8 +210,8 @@ export default function Home() {
                 <Button to={user ? '/create' : '/register'} className="px-5 py-3 text-xs">
                   {user ? 'Open the studio' : 'Make your first experience'} <ArrowUpRight size={14} />
                 </Button>
-                <Link to="/login" className="btn btn-quiet px-4 py-3 text-xs">
-                  I already have a key
+                <Link to={user ? '/dashboard' : '/login'} className="btn btn-quiet px-4 py-3 text-xs">
+                  {user ? 'Open your dashboard' : 'I already have a key'}
                 </Link>
               </div>
             </div>

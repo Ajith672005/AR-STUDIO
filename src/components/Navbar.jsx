@@ -37,6 +37,7 @@ export default function Navbar() {
     setSigningOut(true);
     try {
       await logout();
+      setOpen(false);
       navigate('/', { replace: true });
     } catch {
       // The auth listener will clean up local state; stay on the page.

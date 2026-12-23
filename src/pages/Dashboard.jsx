@@ -70,7 +70,7 @@ function ExperienceRow({ experience, thumbnail, copiedId, onCopy, onDownloadQr, 
   const url = publicExperienceUrl(experience.id);
 
   return (
-    <article className="grid gap-4 border-b border-line px-4 py-5 last:border-b-0 sm:grid-cols-[112px_1fr_auto] sm:items-center sm:px-5">
+    <article className="grid gap-4 border-b border-line px-4 py-5 last:border-b-0 sm:grid-cols-[112px_minmax(0,1fr)] sm:items-center sm:px-5 lg:grid-cols-[112px_minmax(0,1fr)_auto]">
       <div className="relative aspect-[4/3] w-full overflow-hidden border border-line bg-[#f3ebde] sm:w-28">
         {thumbnail ? (
           <img src={thumbnail} alt="" className="h-full w-full object-cover" loading="lazy" />
@@ -86,7 +86,10 @@ function ExperienceRow({ experience, thumbnail, copiedId, onCopy, onDownloadQr, 
 
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="truncate font-display text-xl leading-tight">
+          <h2
+            className="truncate font-display text-xl leading-tight"
+            title={experience.title || 'Untitled experience'}
+          >
             {experience.title || 'Untitled experience'}
           </h2>
           <span className={`tag ${STATUS_STYLES[experience.status] || STATUS_STYLES.draft}`}>
@@ -115,7 +118,7 @@ function ExperienceRow({ experience, thumbnail, copiedId, onCopy, onDownloadQr, 
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
+      <div className="flex flex-wrap items-center gap-1.5 sm:col-start-2 sm:justify-start lg:col-start-3 lg:justify-end">
         {published ? (
           <>
             <a

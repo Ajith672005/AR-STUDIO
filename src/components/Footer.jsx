@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { Spark } from './Sketches';
+import { useAuth } from '../hooks/useAuth';
 
 export default function Footer() {
+  const { user } = useAuth();
+
   return (
     <footer className="mt-24 border-t border-line">
       <div className="mx-auto max-w-page px-5 py-10 sm:px-8">
@@ -27,9 +30,11 @@ export default function Footer() {
             <Link to="/dashboard" className="text-muted hover:text-ink">
               Your dashboard
             </Link>
-            <Link to="/login" className="text-muted hover:text-ink">
-              Log in
-            </Link>
+            {!user && (
+              <Link to="/login" className="text-muted hover:text-ink">
+                Log in
+              </Link>
+            )}
           </div>
         </div>
 

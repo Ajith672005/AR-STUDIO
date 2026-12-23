@@ -186,6 +186,7 @@ export default function CreateExperience() {
 
   const applyCrop = (result) => {
     const nextRatio = result.ratio;
+    const previousRatio = image?.croppedRatio || image?.approvedRatio || '';
     setImage((current) =>
       current
         ? {
@@ -201,7 +202,12 @@ export default function CreateExperience() {
     );
     setRatio(nextRatio);
     setCropOpen(false);
-    setReviewedKey('');
+    // Re-cropping to the same frame leaves the video framing question (and the
+    // chosen fit/offset) untouched. Only a new frame needs a fresh review.
+    if (nextRatio !== previousRatio) {
+      setVideoFit({ fit: 'cover', offsetX: 0, offsetY: 0 });
+      setReviewedKey('');
+    }
   };
 
   const applyVideoFit = (result) => {
@@ -481,7 +487,8 @@ export default function CreateExperience() {
                   <AlertTriangle size={15} className="mt-0.5 shrink-0 text-danger" />
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-danger">
-                      Your image and video have different proportions. Choose how the video should appear.
+                      Your image and video have different proportions.
+                      {needsFitReview ? ' Choose how the video should appear.' : ' Check how the video sits in the frame.'}
                     </p>
                     <p className="mt-1 text-[10px] leading-relaxed text-muted">
                       Image {ratioLabel(finalRatio)} · video {ratioLabel(video?.approvedRatio)}. The AR frame stays{' '}
