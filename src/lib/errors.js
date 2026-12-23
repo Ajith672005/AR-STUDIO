@@ -8,14 +8,21 @@ export function friendlyAuthError(error) {
   if (message.includes('email not confirmed')) return 'Please confirm your email address first. Check your inbox.';
   if (message.includes('user already registered')) return 'An account with that email already exists. Try logging in.';
   if (message.includes('password should be')) return 'Use a stronger password: at least 8 characters, with a letter and a number.';
-  if (message.includes('rate limit') || message.includes('too many')) return 'Too many attempts. Wait a moment and try again.';
+  if (
+    message.includes('rate limit') ||
+    message.includes('too many') ||
+    message.includes('only request this after') ||
+    message.includes('for security purposes')
+  ) {
+    return 'Too many attempts. Wait a moment and try again.';
+  }
   if (
     message.includes('error sending confirmation email') ||
     message.includes('error sending email') ||
     message.includes('error sending recovery email') ||
     error?.code === 'unexpected_failure'
   ) {
-    return 'We could not send the confirmation email to that address. Please try again in a moment.';
+    return 'We could not send the email to that address. Please try again in a moment.';
   }
   if (message.includes('signups not allowed') || message.includes('signup is disabled')) {
     return 'New sign-ups are temporarily closed. Please try again later.';
