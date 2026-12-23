@@ -9,6 +9,23 @@ export function friendlyAuthError(error) {
   if (message.includes('user already registered')) return 'An account with that email already exists. Try logging in.';
   if (message.includes('password should be')) return 'Use a stronger password: at least 8 characters, with a letter and a number.';
   if (message.includes('rate limit') || message.includes('too many')) return 'Too many attempts. Wait a moment and try again.';
+  if (
+    message.includes('error sending confirmation email') ||
+    message.includes('error sending email') ||
+    message.includes('error sending recovery email') ||
+    error?.code === 'unexpected_failure'
+  ) {
+    return 'We could not send the confirmation email to that address. Please try again in a moment.';
+  }
+  if (message.includes('signups not allowed') || message.includes('signup is disabled')) {
+    return 'New sign-ups are temporarily closed. Please try again later.';
+  }
+  if (message.includes('database error saving new user')) {
+    return 'We could not create your account right now. Please try again in a moment.';
+  }
+  if (message.includes('invalid email') || message.includes('unable to validate email')) {
+    return 'That email address does not look valid.';
+  }
   if (message.includes('provider is not enabled')) return 'That sign-in provider is not enabled yet. Use email and password instead.';
   if (message.includes('popup')) return 'The sign-in window was closed before it finished.';
   if (message.includes('failed to fetch') || message.includes('network')) return 'We could not reach the server. Check your connection and try again.';

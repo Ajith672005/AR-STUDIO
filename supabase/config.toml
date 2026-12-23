@@ -4,6 +4,13 @@
 
 project_id = "ar-studio"
 
+[auth.email]
+# Registration is blocked while the Resend SMTP sender is misconfigured
+# (Resend rejects the gmail.com admin address: "Error sending confirmation
+# email"). Auto-confirm new accounts until the SMTP sender uses a verified
+# domain, then set this back to true.
+enable_confirmations = false
+
 [functions.get-experience]
 # Public read path. It uses the service role internally and only returns
 # published rows, so no end-user JWT is required.
