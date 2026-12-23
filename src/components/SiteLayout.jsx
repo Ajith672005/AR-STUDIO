@@ -7,7 +7,15 @@ function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (hash) {
-      const target = document.querySelector(hash);
+      // Auth redirects carry a hash fragment like
+      // '#access_token=…&type=recovery' (or '#error=…'), which is not a valid
+      // CSS selector. Never let an anchor lookup crash the whole app.
+      let target = null;
+      try {
+        target = document.querySelector(hash);
+      } catch {
+        target = null;
+      }
       if (target) {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
